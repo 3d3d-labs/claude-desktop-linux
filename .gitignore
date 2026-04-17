@@ -1,0 +1,20 @@
+# Local/proprietary payloads. Do not commit Anthropic desktop binaries.
+assets/*.AppImage
+assets/*.deb
+assets/*.rpm
+assets/*.msix
+assets/*.dmg
+assets/*.pkg
+assets/*.tar.gz
+assets/SHA256SUMS
+
+# Runtime output
+logs/
+tmp/
+*.log
+
+# Local editor/system files
+.DS_Store
+Thumbs.db
+.vscode/
+

@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+
+SYSTEM_APP="/opt/claude-desktop-linux/ClaudeDesktop.AppImage"
+USER_APP="${XDG_DATA_HOME:-$HOME/.local/share}/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage"
+if [ -n "${CLAUDE_DESKTOP_APPIMAGE:-}" ]; then
+  APP="$CLAUDE_DESKTOP_APPIMAGE"
+elif [ -x "$USER_APP" ]; then
+  APP="$USER_APP"
+else
+  APP="$SYSTEM_APP"
+fi
+LOG_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/claude-desktop-linux-3d3d"
+mkdir -p "$LOG_DIR"
+
+fail() {
+  local msg="$1"
+  notify-send "Claude Desktop" "$msg" 2>/dev/null || true
+  echo "claude-desktop-linux: $msg" >&2
+  exit 1
+}
+
+[ -x "$APP" ] || fail "AppImage not found or not executable: $APP"
+
+if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  fail "No graphical display detected. Launch from your desktop session."
+fi
+
+export PATH="$HOME/.local/bin:$HOME/.nvm/versions/node/v22.22.1/bin:$HOME/.bun/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+
+# Default to stability. The GTX 1070 / Electron combination on this machine
+# hit "GPU process isn't usable"; users can opt back in with CLAUDE_DISABLE_GPU=0.
+if [ "${CLAUDE_DISABLE_GPU:-}" = "0" ]; then
+  unset CLAUDE_DISABLE_GPU
+else
+  export CLAUDE_DISABLE_GPU="${CLAUDE_DISABLE_GPU:-full}"
+fi
+
+export CLAUDE_MENU_BAR="${CLAUDE_MENU_BAR:-auto}"
+
+exec env -u ELECTRON_RUN_AS_NODE -u ELECTRON_NO_ATTACH_CONSOLE "$APP" "$@" >> "$LOG_DIR/launcher.log" 2>&1

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Claude Desktop
+GenericName=AI Assistant
+Comment=Claude Desktop for Linux
+Exec=/usr/local/bin/claude-desktop-linux %u
+TryExec=/usr/local/bin/claude-desktop-linux
+Icon=claude-desktop-linux
+Terminal=false
+Categories=Network;InstantMessaging;
+MimeType=x-scheme-handler/claude;
+StartupWMClass=Claude
+X-GNOME-UsesNotifications=true
+
