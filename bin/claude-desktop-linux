@@ -28,10 +28,11 @@ if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
   fail "No graphical display detected. Launch from your desktop session."
 fi
 
-export PATH="$HOME/.local/bin:$HOME/.nvm/versions/node/v22.22.1/bin:$HOME/.bun/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+NVM_NODE="$(ls -d "$HOME/.nvm/versions/node/"*/bin 2>/dev/null | sort -V | tail -1)"
+export PATH="$HOME/.local/bin:${NVM_NODE:+$NVM_NODE:}$HOME/.bun/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
 
-# Default to stability. The GTX 1070 / Electron combination on this machine
-# hit "GPU process isn't usable"; users can opt back in with CLAUDE_DISABLE_GPU=0.
+# Some NVIDIA/Electron/X11 combos crash with "GPU process isn't usable".
+# Default to GPU-safe mode; opt back in with CLAUDE_DISABLE_GPU=0.
 if [ "${CLAUDE_DISABLE_GPU:-}" = "0" ]; then
   unset CLAUDE_DISABLE_GPU
 else

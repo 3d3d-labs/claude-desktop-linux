@@ -18,3 +18,8 @@ tmp/
 Thumbs.db
 .vscode/
 
+# Local agent/AI instructions
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+

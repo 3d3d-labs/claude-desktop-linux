@@ -252,3 +252,13 @@ Common issues:
 Credit upstream. Keep the unofficial status visible. Preserve user config. Prefer boring reliability over being first to a breaking release.
 
 See [docs/CREDITS.md](docs/CREDITS.md).
+
+## Disclaimer
+
+This is an unofficial community project. It is not affiliated with, endorsed by, or supported by Anthropic. Claude Desktop is proprietary Anthropic software. This repository contains only wrapper scripts, documentation, and desktop integration files — no proprietary binaries.
+
+Use at your own risk. If Anthropic requests changes or removal, this project will comply promptly.
+
+## License
+
+[MIT](LICENSE)
