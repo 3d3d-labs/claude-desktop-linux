@@ -1,4 +1,4 @@
-# Claude Desktop Linux 3D3D
+# Claude Desktop Linux
 
 Created by **Ken @ [3d3d.ca](https://3d3d.ca)** for the community.
 
@@ -39,18 +39,17 @@ The latest official desktop release may move faster than Linux patches. We run b
 /opt/claude-desktop-linux/ClaudeDesktop.AppImage
 /usr/local/bin/claude-desktop-linux
 /usr/share/applications/claude-desktop-linux.desktop
-~/.local/bin/claude-desktop-linux-stable
+~/.local/bin/claude-desktop-linux
 ~/.local/share/applications/claude-desktop-linux.desktop
-~/.local/share/applications/claude-desktop-3d3d.desktop
-~/Desktop/Claude Desktop.desktop
-~/.local/share/claude-desktop-linux-3d3d/
-~/.cache/claude-desktop-linux-3d3d/
+~/Desktop/Claude Desktop Linux.desktop
+~/.local/share/claude-desktop-linux/
+~/.cache/claude-desktop-linux/
 ```
 
 The launcher prefers a user-updated AppImage at:
 
 ```text
-~/.local/share/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage
+~/.local/share/claude-desktop-linux/ClaudeDesktop.AppImage
 ```
 
 If that file does not exist, it falls back to:
@@ -64,19 +63,24 @@ That gives users a root-installed stable base plus no-admin update capability.
 ## Quick Start
 
 ```bash
-git clone <your-fork-url> claude-desktop-linux-3d3d
-cd claude-desktop-linux-3d3d
+git clone <your-fork-url> claude-desktop-linux
+cd claude-desktop-linux
 
 # Put a known-good Claude Desktop Linux AppImage in assets/, or run:
 # ./tools/update-user.sh
 
-./tools/install.sh
+# No-admin user install:
+./tools/install-user.sh
+
+# Optional full system install:
+# ./tools/install.sh
+
 ./tools/install-cowork.sh
 ./tools/install-updater.sh
 ./tools/doctor.sh
 ```
 
-Then launch **Claude Desktop** from your app menu.
+Then launch **Claude Desktop Linux** from your app menu.
 
 If you use the Desktop shortcut and GNOME asks, right-click it and choose **Allow Launching**.
 
@@ -142,12 +146,18 @@ Run:
 ./tools/repair.sh
 ```
 
-Repair does four things:
+Repair defaults to the no-admin user-owned launcher path. It does four things:
 
 - Backs up `~/.config/Claude`
-- Reinstalls the launcher and desktop entries
+- Reinstalls the user launcher and desktop entries
 - Installs missing helper packages
 - Restarts the Cowork user service if present
+
+To refresh root-owned `/usr/local` and `/usr/share` entries too:
+
+```bash
+CLAUDE_DESKTOP_REPAIR_SYSTEM=1 ./tools/repair.sh
+```
 
 ## Update Strategy
 
@@ -175,7 +185,7 @@ User update:
 This downloads the latest upstream AppImage into:
 
 ```text
-~/.local/share/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage
+~/.local/share/claude-desktop-linux/ClaudeDesktop.AppImage
 ```
 
 No admin prompt is required. The launcher will use that user-updated copy on the next start.
@@ -232,7 +242,7 @@ Run:
 Common issues:
 
 - Desktop shortcut does nothing: right-click it and choose **Allow Launching**.
-- App appears then disappears: check `~/.cache/claude-desktop-linux-3d3d/launcher.log`.
+- App appears then disappears: check `~/.cache/claude-desktop-linux/launcher.log`.
 - GPU fatal: keep `CLAUDE_DISABLE_GPU=full`.
 - Cowork unavailable: run `./tools/install-cowork.sh`, then check `systemctl --user status claude-cowork`.
 - MCP broken: validate `~/.config/Claude/claude_desktop_config.json` with `jq`.

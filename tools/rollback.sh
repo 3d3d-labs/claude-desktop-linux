@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
-STATE_DIR="$DATA_HOME/claude-desktop-linux-3d3d"
+STATE_DIR="$DATA_HOME/claude-desktop-linux"
 APP="$STATE_DIR/ClaudeDesktop.AppImage"
 
 latest_backup="$(find "$STATE_DIR" -maxdepth 1 -type f -name 'ClaudeDesktop.backup.*.AppImage' -printf '%T@ %p\n' 2>/dev/null | sort -nr | awk 'NR==1 {print $2}')"
@@ -30,4 +30,4 @@ fi
 install -m 755 "$latest_backup" "$APP"
 printf 'Rolled back user AppImage to %s\n' "$latest_backup"
 sha256sum "$APP" > "$STATE_DIR/SHA256SUM"
-printf 'Restart Claude Desktop from the app menu.\n'
+printf 'Restart Claude Desktop Linux from the app menu.\n'

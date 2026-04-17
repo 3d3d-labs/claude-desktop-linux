@@ -8,7 +8,7 @@ fail() { printf '[FAIL] %s\n' "$*"; }
 SYSTEM_APP="/opt/claude-desktop-linux/ClaudeDesktop.AppImage"
 DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
 CACHE_HOME="${CLAUDE_DESKTOP_CACHE_HOME:-$HOME/.cache}"
-USER_APP="$DATA_HOME/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage"
+USER_APP="$DATA_HOME/claude-desktop-linux/ClaudeDesktop.AppImage"
 if [ -n "${CLAUDE_DESKTOP_APPIMAGE:-}" ]; then
   APP="$CLAUDE_DESKTOP_APPIMAGE"
 elif [ -x "$USER_APP" ]; then
@@ -18,12 +18,12 @@ else
 fi
 DESKTOP_ENTRY="/usr/share/applications/claude-desktop-linux.desktop"
 USER_ENTRY="$HOME/.local/share/applications/claude-desktop-linux.desktop"
-USER_ENTRY_3D3D="$HOME/.local/share/applications/claude-desktop-3d3d.desktop"
-DESKTOP_SHORTCUT="$HOME/Desktop/Claude Desktop.desktop"
-LOG_DIR="$CACHE_HOME/claude-desktop-linux-3d3d"
-STATE_DIR="$DATA_HOME/claude-desktop-linux-3d3d"
+DESKTOP_SHORTCUT="$HOME/Desktop/Claude Desktop Linux.desktop"
+SYSTEM_LAUNCHER="/usr/local/bin/claude-desktop-linux"
+LOG_DIR="$CACHE_HOME/claude-desktop-linux"
+STATE_DIR="$DATA_HOME/claude-desktop-linux"
 
-printf 'Claude Desktop Linux 3D3D Doctor\n'
+printf 'Claude Desktop Linux Doctor\n'
 printf '=================================\n\n'
 
 if [ -x "$APP" ]; then
@@ -51,7 +51,7 @@ else
   warn "System launcher is not on PATH"
 fi
 
-for file in "$DESKTOP_ENTRY" "$USER_ENTRY" "$USER_ENTRY_3D3D" "$DESKTOP_SHORTCUT"; do
+for file in "$DESKTOP_ENTRY" "$USER_ENTRY" "$DESKTOP_SHORTCUT"; do
   if [ -f "$file" ]; then
     if command -v desktop-file-validate >/dev/null 2>&1; then
       if desktop-file-validate "$file" >/dev/null 2>&1; then
@@ -124,27 +124,41 @@ if [ -f "$LOG_DIR/launcher.log" ]; then
   if grep -q "GPU process isn't usable" "$LOG_DIR/launcher.log"; then
     warn "GPU fatal found in launcher log; keep CLAUDE_DISABLE_GPU=full"
   else
-    ok "No GPU fatal found in 3D3D launcher log"
+    ok "No GPU fatal found in Linux launcher log"
   fi
   if tail -n 120 "$LOG_DIR/launcher.log" | grep -q "SUID sandbox helper binary"; then
-    warn "Recent AppImage sandbox fatal found; ensure app entries use the 3D3D wrapper with --no-sandbox"
+    warn "Recent AppImage sandbox fatal found; ensure app entries use the Claude Desktop Linux wrapper with --no-sandbox"
   else
     ok "No recent AppImage sandbox fatal found in launcher log"
   fi
 fi
 
-if [ -x "$HOME/.local/bin/claude-desktop-linux-stable" ]; then
-  if grep -q -- '--no-sandbox' "$HOME/.local/bin/claude-desktop-linux-stable"; then
+USER_LAUNCHER="$HOME/.local/bin/claude-desktop-linux"
+if [ -x "$USER_LAUNCHER" ]; then
+  if grep -q -- '--no-sandbox' "$USER_LAUNCHER"; then
     ok "User launcher includes AppImage sandbox fix"
   else
     warn "User launcher missing AppImage sandbox fix"
   fi
+else
+  warn "User launcher missing: $HOME/.local/bin/claude-desktop-linux"
 fi
 
-if pgrep -af "/opt/claude-desktop-linux/ClaudeDesktop.AppImage" >/dev/null 2>&1 &&
+if [ -x "$SYSTEM_LAUNCHER" ]; then
+  if grep -q 'claude-desktop-linux-3d3d' "$SYSTEM_LAUNCHER"; then
+    warn "System launcher is stale and still references claude-desktop-linux-3d3d; run CLAUDE_DESKTOP_REPAIR_SYSTEM=1 ./tools/repair.sh"
+  elif grep -q -- '--no-sandbox' "$SYSTEM_LAUNCHER"; then
+    ok "System launcher includes AppImage sandbox fix"
+  else
+    warn "System launcher missing AppImage sandbox fix; user launcher is preferred"
+  fi
+fi
+
+if ps -eo args | grep -E "/opt/claude-desktop-linux/ClaudeDesktop.AppImage|$APP" | grep -v grep >/dev/null 2>&1 &&
+   ps -eo args | grep -E "/opt/claude-desktop-linux/ClaudeDesktop.AppImage" | grep -v grep >/dev/null 2>&1 &&
    [ "$APP" != "$SYSTEM_APP" ]; then
   warn "Claude is currently running from the root fallback; quit Claude completely and reopen from the app menu to use the active user AppImage"
-elif pgrep -af "$APP" >/dev/null 2>&1; then
+elif ps -eo args | grep -F "$APP" | grep -v grep >/dev/null 2>&1; then
   ok "Running Claude process matches active AppImage"
 fi
 

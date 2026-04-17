@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cat <<'NOTE'
-This removes the 3D3D Linux wrapper/install layer, not your Claude account.
+This removes the Claude Desktop Linux wrapper/install layer, not your Claude account.
 It does not delete ~/.config/Claude by default.
 NOTE
 
@@ -17,7 +17,10 @@ if command -v systemctl >/dev/null 2>&1; then
 fi
 
 rm -f "$HOME/.local/share/applications/claude-desktop-linux.desktop"
+rm -f "$HOME/.local/share/applications/claude-desktop-3d3d.desktop"
 rm -f "$HOME/Desktop/Claude Desktop.desktop"
+rm -f "$HOME/Desktop/Claude Desktop Linux.desktop"
+rm -f "$HOME/.local/bin/claude-desktop-linux"
 rm -f "$HOME/.local/bin/claude-desktop-linux-stable"
 rm -f "$HOME/.local/bin/claude-desktop-appimage"
 rm -f "$HOME/.local/bin/cowork-svc-linux"
@@ -31,4 +34,3 @@ else
 fi
 
 echo "Removed wrapper/install layer."
-

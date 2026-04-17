@@ -15,7 +15,7 @@ This project exists because other people did the hard reverse-engineering, packa
 - **k3d3/claude-desktop-linux-flake**: Early Nix/Linux implementation that helped prove native Linux execution.
 - **emsi/claude-desktop** and other community contributors: title bar fixes, native bindings work, and alternate implementation ideas.
 
-## 3D3D Layer
+## Ken / 3d3d.ca Stewardship
 
 Created by **Ken @ 3d3d.ca** as a reliability and community distribution layer:
 

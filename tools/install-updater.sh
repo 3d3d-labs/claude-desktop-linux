@@ -7,7 +7,7 @@ mkdir -p "$USER_SYSTEMD"
 
 cat > "$USER_SYSTEMD/claude-desktop-linux-update.service" <<EOF
 [Unit]
-Description=Update Claude Desktop Linux 3D3D user AppImage
+Description=Update Claude Desktop Linux user AppImage
 
 [Service]
 Type=oneshot
@@ -17,7 +17,7 @@ EOF
 
 cat > "$USER_SYSTEMD/claude-desktop-linux-update.timer" <<'EOF'
 [Unit]
-Description=Weekly Claude Desktop Linux 3D3D update check
+Description=Weekly Claude Desktop Linux update check
 
 [Timer]
 OnCalendar=weekly

@@ -4,7 +4,7 @@ set -euo pipefail
 SYSTEM_APP="/opt/claude-desktop-linux/ClaudeDesktop.AppImage"
 DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
 CACHE_HOME="${CLAUDE_DESKTOP_CACHE_HOME:-$HOME/.cache}"
-USER_APP="$DATA_HOME/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage"
+USER_APP="$DATA_HOME/claude-desktop-linux/ClaudeDesktop.AppImage"
 if [ -n "${CLAUDE_DESKTOP_APPIMAGE:-}" ]; then
   APP="$CLAUDE_DESKTOP_APPIMAGE"
 elif [ -x "$USER_APP" ]; then
@@ -12,12 +12,12 @@ elif [ -x "$USER_APP" ]; then
 else
   APP="$SYSTEM_APP"
 fi
-LOG_DIR="$CACHE_HOME/claude-desktop-linux-3d3d"
+LOG_DIR="$CACHE_HOME/claude-desktop-linux"
 mkdir -p "$LOG_DIR"
 
 fail() {
   local msg="$1"
-  notify-send "Claude Desktop" "$msg" 2>/dev/null || true
+  notify-send "Claude Desktop Linux" "$msg" 2>/dev/null || true
   echo "claude-desktop-linux: $msg" >&2
   exit 1
 }

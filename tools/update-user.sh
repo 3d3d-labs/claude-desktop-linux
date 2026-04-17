@@ -18,8 +18,8 @@ esac
 REPO="${CLAUDE_DESKTOP_LINUX_REPO:-$DEFAULT_REPO}"
 DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
 CACHE_HOME="${CLAUDE_DESKTOP_CACHE_HOME:-$HOME/.cache}"
-STATE_DIR="$DATA_HOME/claude-desktop-linux-3d3d"
-CACHE_DIR="$CACHE_HOME/claude-desktop-linux-3d3d"
+STATE_DIR="$DATA_HOME/claude-desktop-linux"
+CACHE_DIR="$CACHE_HOME/claude-desktop-linux"
 APP="$STATE_DIR/ClaudeDesktop.AppImage"
 mkdir -p "$STATE_DIR" "$CACHE_DIR"
 
@@ -87,5 +87,5 @@ printf '%s\n' "$REPO" > "$STATE_DIR/REPO"
 printf '%s\n' "$asset_name" > "$STATE_DIR/ASSET"
 sha256sum "$APP" > "$STATE_DIR/SHA256SUM"
 
-notify-send "Claude Desktop" "Updated user AppImage to $tag. Restart Claude Desktop to use it." 2>/dev/null || true
+notify-send "Claude Desktop Linux" "Updated user AppImage to $tag. Restart Claude Desktop to use it." 2>/dev/null || true
 echo "Updated to $tag"

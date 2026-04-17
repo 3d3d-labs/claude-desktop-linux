@@ -8,7 +8,7 @@ This project aims to ship a practical Claude Desktop Linux experience, not a bar
 - **Claude Code CLI**: Detected through PATH, used by desktop features that call into Claude Code.
 - **Cowork service**: `cowork-svc-linux` user service, listening on `/run/user/$UID/cowork-vm-service.sock`.
 - **Browser tools native host**: Claude Desktop writes native host manifests for supported browsers.
-- **Claude Desktop 3D3D launcher**: clears inherited Electron agent variables, disables the AppImage SUID sandbox path, and keeps a GPU-safe default.
+- **Claude Desktop Linux launcher**: clears inherited Electron agent variables, disables the AppImage SUID sandbox path, and keeps a GPU-safe default.
 - **Computer Use helper tools**:
   - `xdotool`
   - `scrot`
@@ -35,7 +35,7 @@ Recommended optional MCP/tooling directions:
 - File/project tools scoped to trusted workspaces
 - Figma MCP for design-to-code workflows
 - GitHub/Linear connectors when credentials are deliberate
-- Local manufacturing/business workflows for 3D3D-style operators
+- Local manufacturing/business workflows for community operators
 
 Example MCP config:
 

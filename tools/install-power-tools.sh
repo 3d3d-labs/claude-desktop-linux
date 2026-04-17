@@ -62,7 +62,7 @@ if [ "${1:-}" = "--install" ]; then
   exit 0
 fi
 
-printf 'Claude Desktop Linux 3D3D power-tool check\n'
+printf 'Claude Desktop Linux power-tool check\n'
 printf '===========================================\n\n'
 
 if [ "${#missing[@]}" -eq 0 ]; then

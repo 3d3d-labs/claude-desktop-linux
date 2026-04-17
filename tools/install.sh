@@ -6,9 +6,8 @@ APP_NAME="ClaudeDesktop.AppImage"
 INSTALL_DIR="/opt/claude-desktop-linux"
 SYSTEM_LAUNCHER="/usr/local/bin/claude-desktop-linux"
 SYSTEM_DESKTOP="/usr/share/applications/claude-desktop-linux.desktop"
-USER_LAUNCHER="$HOME/.local/bin/claude-desktop-linux-stable"
+USER_LAUNCHER="$HOME/.local/bin/claude-desktop-linux"
 USER_DESKTOP="$HOME/.local/share/applications/claude-desktop-linux.desktop"
-USER_DESKTOP_3D3D="$HOME/.local/share/applications/claude-desktop-3d3d.desktop"
 ICON_NAME="claude-desktop-linux.png"
 ICON_PATH="/usr/share/icons/hicolor/512x512/apps/$ICON_NAME"
 SOURCE_APP="${CLAUDE_DESKTOP_SOURCE_APP:-${PROJECT_DIR}/assets/ClaudeDesktop-1.2773.0-x86_64.AppImage}"
@@ -63,17 +62,16 @@ install -m 755 "${PROJECT_DIR}/bin/claude-desktop-linux" "$USER_LAUNCHER"
 install -m 644 "${PROJECT_DIR}/packaging/claude-desktop-linux.desktop" "$USER_DESKTOP"
 sed -i "s#Exec=/usr/local/bin/claude-desktop-linux#Exec=$USER_LAUNCHER#" "$USER_DESKTOP"
 sed -i "s#TryExec=/usr/local/bin/claude-desktop-linux#TryExec=$USER_LAUNCHER#" "$USER_DESKTOP"
-install -m 644 "$USER_DESKTOP" "$USER_DESKTOP_3D3D"
-sed -i 's#Name=Claude Desktop#Name=Claude Desktop 3D3D#' "$USER_DESKTOP_3D3D"
-install -m 755 "$USER_DESKTOP" "$desktop_dir/Claude Desktop.desktop"
+rm -f "$desktop_dir/Claude Desktop.desktop"
+install -m 755 "$USER_DESKTOP" "$desktop_dir/Claude Desktop Linux.desktop"
 xdg-mime default claude-desktop-linux.desktop x-scheme-handler/claude 2>/dev/null || true
 update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
 xdg-desktop-menu forceupdate >/dev/null 2>&1 || true
 
-printf 'Installed Claude Desktop Linux 3D3D.\n'
+printf 'Installed Claude Desktop Linux.\n'
 printf 'App:      %s\n' "$INSTALL_DIR/$APP_NAME"
 printf 'Launcher: %s\n' "$SYSTEM_LAUNCHER"
 printf 'User:     %s\n' "$USER_LAUNCHER"
 printf 'Menu:     %s\n' "$SYSTEM_DESKTOP"
 printf 'UserMenu: %s\n' "$USER_DESKTOP"
-printf 'Desktop:  %s\n' "$desktop_dir/Claude Desktop.desktop"
+printf 'Desktop:  %s\n' "$desktop_dir/Claude Desktop Linux.desktop"

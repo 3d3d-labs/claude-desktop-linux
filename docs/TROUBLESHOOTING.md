@@ -13,7 +13,7 @@ On GNOME, desktop `.desktop` launchers may require trust.
 Right-click:
 
 ```text
-Claude Desktop.desktop
+Claude Desktop Linux.desktop
 ```
 
 Then choose:
@@ -25,7 +25,7 @@ Allow Launching
 If that option does not appear, launch from the app grid by searching:
 
 ```text
-Claude Desktop
+Claude Desktop Linux
 ```
 
 ## App Does Not Launch From App Manager
@@ -40,23 +40,37 @@ grep '^Exec=' ~/.local/share/applications/claude-desktop-linux.desktop
 It should point at:
 
 ```text
-~/.local/bin/claude-desktop-linux-stable
+~/.local/bin/claude-desktop-linux
 ```
 
 If the app grid still finds a stale system entry, search for:
 
 ```text
-Claude Desktop 3D3D
+Claude Desktop Linux
 ```
 
 That entry is intentionally unique and points at the user wrapper.
+
+To refresh the user-owned app-menu entry without admin access:
+
+```bash
+./tools/install-user.sh
+```
+
+To refresh an older root-owned launcher or system app entry:
+
+```bash
+sudo install -m 755 bin/claude-desktop-linux /usr/local/bin/claude-desktop-linux
+sudo install -m 644 packaging/claude-desktop-linux.desktop /usr/share/applications/claude-desktop-linux.desktop
+sudo update-desktop-database /usr/share/applications
+```
 
 ## App Opens Then Disappears
 
 Check:
 
 ```bash
-tail -n 200 ~/.cache/claude-desktop-linux-3d3d/launcher.log
+tail -n 200 ~/.cache/claude-desktop-linux/launcher.log
 tail -n 200 ~/.config/Claude/logs/main.log
 ```
 
@@ -143,5 +157,5 @@ This backs up config before reinstalling the wrapper layer.
 If no user backup exists, remove the user AppImage to fall back to the root copy:
 
 ```bash
-rm ~/.local/share/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage
+rm ~/.local/share/claude-desktop-linux/ClaudeDesktop.AppImage
 ```

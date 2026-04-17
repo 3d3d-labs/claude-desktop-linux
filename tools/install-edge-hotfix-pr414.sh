@@ -5,8 +5,8 @@ RUN_ID="${CLAUDE_DESKTOP_PR414_RUN_ID:-24546266575}"
 REPO="aaddrick/claude-desktop-debian"
 CACHE_HOME="${CLAUDE_DESKTOP_CACHE_HOME:-$HOME/.cache}"
 DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
-CACHE_DIR="$CACHE_HOME/claude-desktop-linux-3d3d/pr414-artifacts"
-STATE_DIR="$DATA_HOME/claude-desktop-linux-3d3d"
+CACHE_DIR="$CACHE_HOME/claude-desktop-linux/pr414-artifacts"
+STATE_DIR="$DATA_HOME/claude-desktop-linux"
 APP="$STATE_DIR/ClaudeDesktop.AppImage"
 ARTIFACT="$CACHE_DIR/package-amd64-appimage/claude-desktop-1.3109.0-amd64.AppImage"
 
@@ -44,6 +44,6 @@ printf '%s\n' "$REPO" > "$STATE_DIR/REPO"
 printf '%s\n' "PR #414 CI artifact run $RUN_ID" > "$STATE_DIR/ASSET"
 sha256sum "$APP" > "$STATE_DIR/SHA256SUM"
 
-notify-send "Claude Desktop" "Installed patched Claude Desktop 1.3109.0 edge hotfix. Restart Claude Desktop." 2>/dev/null || true
+notify-send "Claude Desktop Linux" "Installed patched Claude Desktop 1.3109.0 edge hotfix. Restart Claude Desktop." 2>/dev/null || true
 printf 'Installed patched Claude Desktop 1.3109.0 edge hotfix.\n'
 printf 'Active AppImage: %s\n' "$APP"

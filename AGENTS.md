@@ -16,10 +16,12 @@ The project does not own Claude Desktop. Do not remove upstream credits, hide th
 
 ## Runtime Defaults
 
-- Installed app path: `/opt/claude-desktop-linux/ClaudeDesktop.AppImage`
-- Launcher path: `/usr/local/bin/claude-desktop-linux`
-- User fallback launcher: `~/.local/bin/claude-desktop-linux-stable`
-- App menu entry: `/usr/share/applications/claude-desktop-linux.desktop`
-- Desktop shortcut: `~/Desktop/Claude Desktop.desktop`
+- Preferred user AppImage: `~/.local/share/claude-desktop-linux/ClaudeDesktop.AppImage`
+- Root fallback AppImage: `/opt/claude-desktop-linux/ClaudeDesktop.AppImage`
+- Preferred launcher path: `~/.local/bin/claude-desktop-linux`
+- Root launcher path: `/usr/local/bin/claude-desktop-linux`
+- User launcher: `~/.local/bin/claude-desktop-linux`
+- Preferred app menu entry: `~/.local/share/applications/claude-desktop-linux.desktop`
+- Root app menu entry: `/usr/share/applications/claude-desktop-linux.desktop`
+- Desktop shortcut: `~/Desktop/Claude Desktop Linux.desktop`
 - Default Electron workaround: `CLAUDE_DISABLE_GPU=full`
-

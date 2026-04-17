@@ -3,16 +3,22 @@ set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-printf 'Repairing Claude Desktop Linux 3D3D...\n'
+printf 'Repairing Claude Desktop Linux...\n'
 
 if [ -d "$HOME/.config/Claude" ]; then
-  backup_dir="$HOME/.local/share/claude-desktop-linux-3d3d/backups"
+  backup_dir="$HOME/.local/share/claude-desktop-linux/backups"
   mkdir -p "$backup_dir"
   tar -C "$HOME/.config" -czf "$backup_dir/Claude-config-$(date -u +%Y%m%dT%H%M%SZ).tar.gz" Claude
   printf 'Backed up ~/.config/Claude\n'
 fi
 
-"$PROJECT_DIR/tools/install.sh"
+"$PROJECT_DIR/tools/install-user.sh"
+
+if [ "${CLAUDE_DESKTOP_REPAIR_SYSTEM:-0}" = "1" ]; then
+  "$PROJECT_DIR/tools/install.sh"
+else
+  printf 'Skipped root-owned launcher reinstall. Set CLAUDE_DESKTOP_REPAIR_SYSTEM=1 to refresh /usr/local and /usr/share too.\n'
+fi
 
 helpers=(xdotool scrot imagemagick wmctrl sqlite3 socat gnome-screenshot libnotify-bin)
 missing=()
@@ -49,4 +55,3 @@ if [ -L "$lock" ]; then
 fi
 
 "$PROJECT_DIR/tools/doctor.sh"
-
