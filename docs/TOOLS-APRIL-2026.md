@@ -8,6 +8,7 @@ This project aims to ship a practical Claude Desktop Linux experience, not a bar
 - **Claude Code CLI**: Detected through PATH, used by desktop features that call into Claude Code.
 - **Cowork service**: `cowork-svc-linux` user service, listening on `/run/user/$UID/cowork-vm-service.sock`.
 - **Browser tools native host**: Claude Desktop writes native host manifests for supported browsers.
+- **Claude Desktop 3D3D launcher**: clears inherited Electron agent variables, disables the AppImage SUID sandbox path, and keeps a GPU-safe default.
 - **Computer Use helper tools**:
   - `xdotool`
   - `scrot`
@@ -29,11 +30,18 @@ The project should not overwrite a user's MCP config. Repair scripts validate an
 
 Recommended optional MCP/tooling directions:
 
-- File/project tools for trusted workspaces
+- Context7 for current library documentation
+- Playwright MCP for browser QA and screenshots
+- File/project tools scoped to trusted workspaces
 - Figma MCP for design-to-code workflows
-- Browser tools for controlled browsing
-- Context/documentation MCPs for library docs
+- GitHub/Linear connectors when credentials are deliberate
 - Local manufacturing/business workflows for 3D3D-style operators
+
+Example MCP config:
+
+```text
+config/mcp-presets/elite-local.example.json
+```
 
 ## Stability Defaults
 
@@ -63,3 +71,10 @@ GPU process isn't usable. Goodbye.
 - Do not claim Cowork/Dispatch behavior is identical to macOS/Windows.
 - Do not auto-destroy user config to "fix" problems.
 
+## More
+
+See:
+
+```text
+docs/ELITE-TOOLS-APRIL-2026.md
+```

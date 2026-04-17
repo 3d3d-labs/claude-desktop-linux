@@ -11,6 +11,7 @@ Description=Update Claude Desktop Linux 3D3D user AppImage
 
 [Service]
 Type=oneshot
+Environment=CLAUDE_DESKTOP_CHANNEL=edge
 ExecStart=$PROJECT_DIR/tools/update-user.sh
 EOF
 
@@ -32,4 +33,3 @@ systemctl --user enable --now claude-desktop-linux-update.timer
 
 printf 'Installed updater timer.\n'
 systemctl --user list-timers claude-desktop-linux-update.timer --no-pager || true
-

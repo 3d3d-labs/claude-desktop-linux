@@ -28,6 +28,29 @@ If that option does not appear, launch from the app grid by searching:
 Claude Desktop
 ```
 
+## App Does Not Launch From App Manager
+
+Check the user app entry first:
+
+```bash
+desktop-file-validate ~/.local/share/applications/claude-desktop-linux.desktop
+grep '^Exec=' ~/.local/share/applications/claude-desktop-linux.desktop
+```
+
+It should point at:
+
+```text
+~/.local/bin/claude-desktop-linux-stable
+```
+
+If the app grid still finds a stale system entry, search for:
+
+```text
+Claude Desktop 3D3D
+```
+
+That entry is intentionally unique and points at the user wrapper.
+
 ## App Opens Then Disappears
 
 Check:
@@ -48,6 +71,31 @@ Keep the default GPU-safe mode:
 ```bash
 CLAUDE_DISABLE_GPU=full claude-desktop-linux
 ```
+
+If you see:
+
+```text
+The SUID sandbox helper binary was found, but is not configured correctly.
+```
+
+Use the wrapper, not the raw AppImage. The wrapper sets:
+
+```text
+ELECTRON_DISABLE_SANDBOX=1
+--no-sandbox
+```
+
+This is the AppImage-safe mode on Ubuntu-style systems where the mounted AppImage cannot provide a root-owned `chrome-sandbox`.
+
+## Window Resize Or Focus Feels Wrong
+
+After opening Claude from the app menu, run:
+
+```bash
+./tools/window-check.sh
+```
+
+It reports the detected Claude window IDs and geometry through `xdotool`. If the app is open but no window is found, check `StartupWMClass` in the desktop file and the current window manager class with `wmctrl -lx`.
 
 ## Cannot Find Module `electron`
 
@@ -86,3 +134,14 @@ Expected socket:
 
 This backs up config before reinstalling the wrapper layer.
 
+## Roll Back A Bad Edge Build
+
+```bash
+./tools/rollback.sh
+```
+
+If no user backup exists, remove the user AppImage to fall back to the root copy:
+
+```bash
+rm ~/.local/share/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage
+```

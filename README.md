@@ -26,11 +26,12 @@ This project adds:
 
 - Ubuntu 24.04 x86_64
 - GNOME on X11
-- Claude Desktop Linux AppImage `1.2773.0`
+- Claude Desktop Linux AppImage `1.3109.0` edge hotfix from `aaddrick/claude-desktop-debian` PR #414 CI artifact
+- Root fallback AppImage `1.2773.0` from `patrickjaja/claude-desktop-bin`
 - Claude Code CLI `2.1.109`
 - `cowork-svc-linux 1.0.49`
 
-The latest upstream desktop release may move faster than Linux patches. We default to stability first, then update carefully with backup/rollback.
+The latest official desktop release may move faster than Linux patches. We run bleeding edge when it is patched, backed up, and reversible.
 
 ## Installed Layout
 
@@ -38,6 +39,9 @@ The latest upstream desktop release may move faster than Linux patches. We defau
 /opt/claude-desktop-linux/ClaudeDesktop.AppImage
 /usr/local/bin/claude-desktop-linux
 /usr/share/applications/claude-desktop-linux.desktop
+~/.local/bin/claude-desktop-linux-stable
+~/.local/share/applications/claude-desktop-linux.desktop
+~/.local/share/applications/claude-desktop-3d3d.desktop
 ~/Desktop/Claude Desktop.desktop
 ~/.local/share/claude-desktop-linux-3d3d/
 ~/.cache/claude-desktop-linux-3d3d/
@@ -63,8 +67,8 @@ That gives users a root-installed stable base plus no-admin update capability.
 git clone <your-fork-url> claude-desktop-linux-3d3d
 cd claude-desktop-linux-3d3d
 
-# Put a known-good Claude Desktop Linux AppImage in:
-# assets/ClaudeDesktop-1.2773.0-x86_64.AppImage
+# Put a known-good Claude Desktop Linux AppImage in assets/, or run:
+# ./tools/update-user.sh
 
 ./tools/install.sh
 ./tools/install-cowork.sh
@@ -75,6 +79,12 @@ cd claude-desktop-linux-3d3d
 Then launch **Claude Desktop** from your app menu.
 
 If you use the Desktop shortcut and GNOME asks, right-click it and choose **Allow Launching**.
+
+After the app is open, check window detection and geometry:
+
+```bash
+./tools/window-check.sh
+```
 
 ## Why The Launcher Exists
 
@@ -97,6 +107,25 @@ The launcher clears the Electron shell variables and defaults to:
 
 ```bash
 CLAUDE_DISABLE_GPU=full
+```
+
+Some Ubuntu/AppImage launch paths fail with:
+
+```text
+The SUID sandbox helper binary was found, but is not configured correctly.
+```
+
+The launcher defaults to AppImage-safe Electron sandbox behavior:
+
+```text
+ELECTRON_DISABLE_SANDBOX=1
+--no-sandbox
+```
+
+Users who package Claude as a real `.deb` with a root-owned `chrome-sandbox` can opt back into Electron sandboxing:
+
+```bash
+CLAUDE_ELECTRON_SANDBOX=1 claude-desktop-linux
 ```
 
 Users can opt back into GPU acceleration for testing:
@@ -122,7 +151,12 @@ Repair does four things:
 
 ## Update Strategy
 
-There are two update modes.
+There are two update modes and two channels.
+
+Channels:
+
+- `edge`: `aaddrick/claude-desktop-debian`
+- `stable`: `patrickjaja/claude-desktop-bin`
 
 System update:
 
@@ -152,6 +186,18 @@ Optional weekly update check:
 ./tools/install-updater.sh
 ```
 
+The updater refuses the known-bad `aaddrick` `v1.3.31+claude1.3109.0` release unless `CLAUDE_DESKTOP_ALLOW_KNOWN_BAD=1` is set. Use the PR #414 hotfix until the next upstream edge release:
+
+```bash
+./tools/install-edge-hotfix-pr414.sh
+```
+
+Rollback:
+
+```bash
+./tools/rollback.sh
+```
+
 ## Helper Packages
 
 For fuller Linux desktop-control behavior on Ubuntu/GNOME/X11:
@@ -173,7 +219,7 @@ As of April 2026, this project is built around:
 - Computer Use helper tools on Linux
 - MCP config at `~/.config/Claude/claude_desktop_config.json`
 
-See [docs/TOOLS-APRIL-2026.md](docs/TOOLS-APRIL-2026.md).
+See [docs/TOOLS-APRIL-2026.md](docs/TOOLS-APRIL-2026.md) and [docs/ELITE-TOOLS-APRIL-2026.md](docs/ELITE-TOOLS-APRIL-2026.md).
 
 ## Troubleshooting
 
@@ -196,4 +242,3 @@ Common issues:
 Credit upstream. Keep the unofficial status visible. Preserve user config. Prefer boring reliability over being first to a breaking release.
 
 See [docs/CREDITS.md](docs/CREDITS.md).
-

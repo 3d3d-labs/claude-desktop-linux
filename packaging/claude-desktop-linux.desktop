@@ -11,5 +11,6 @@ Terminal=false
 Categories=Network;InstantMessaging;
 MimeType=x-scheme-handler/claude;
 StartupWMClass=Claude
+StartupNotify=true
+Keywords=Claude;AI;Anthropic;3D3D;Cowork;Code;
 X-GNOME-UsesNotifications=true
-

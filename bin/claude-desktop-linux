@@ -2,7 +2,9 @@
 set -euo pipefail
 
 SYSTEM_APP="/opt/claude-desktop-linux/ClaudeDesktop.AppImage"
-USER_APP="${XDG_DATA_HOME:-$HOME/.local/share}/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage"
+DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
+CACHE_HOME="${CLAUDE_DESKTOP_CACHE_HOME:-$HOME/.cache}"
+USER_APP="$DATA_HOME/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage"
 if [ -n "${CLAUDE_DESKTOP_APPIMAGE:-}" ]; then
   APP="$CLAUDE_DESKTOP_APPIMAGE"
 elif [ -x "$USER_APP" ]; then
@@ -10,7 +12,7 @@ elif [ -x "$USER_APP" ]; then
 else
   APP="$SYSTEM_APP"
 fi
-LOG_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/claude-desktop-linux-3d3d"
+LOG_DIR="$CACHE_HOME/claude-desktop-linux-3d3d"
 mkdir -p "$LOG_DIR"
 
 fail() {
@@ -38,4 +40,15 @@ fi
 
 export CLAUDE_MENU_BAR="${CLAUDE_MENU_BAR:-auto}"
 
-exec env -u ELECTRON_RUN_AS_NODE -u ELECTRON_NO_ATTACH_CONSOLE "$APP" "$@" >> "$LOG_DIR/launcher.log" 2>&1
+electron_args=()
+if [ "${CLAUDE_ELECTRON_SANDBOX:-0}" = "1" ]; then
+  unset ELECTRON_DISABLE_SANDBOX
+else
+  # AppImages cannot ship a root-owned 4755 chrome-sandbox inside their
+  # mounted filesystem. Ubuntu app launchers can hit that path even when a
+  # direct desktop launch works, so default to the AppImage-safe Electron mode.
+  export ELECTRON_DISABLE_SANDBOX="${ELECTRON_DISABLE_SANDBOX:-1}"
+  electron_args+=(--no-sandbox)
+fi
+
+exec env -u ELECTRON_RUN_AS_NODE -u ELECTRON_NO_ATTACH_CONSOLE "$APP" "${electron_args[@]}" "$@" >> "$LOG_DIR/launcher.log" 2>&1

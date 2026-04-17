@@ -5,21 +5,45 @@ ok() { printf '[OK] %s\n' "$*"; }
 warn() { printf '[WARN] %s\n' "$*"; }
 fail() { printf '[FAIL] %s\n' "$*"; }
 
-APP="${CLAUDE_DESKTOP_APPIMAGE:-/opt/claude-desktop-linux/ClaudeDesktop.AppImage}"
+SYSTEM_APP="/opt/claude-desktop-linux/ClaudeDesktop.AppImage"
+DATA_HOME="${CLAUDE_DESKTOP_DATA_HOME:-$HOME/.local/share}"
+CACHE_HOME="${CLAUDE_DESKTOP_CACHE_HOME:-$HOME/.cache}"
+USER_APP="$DATA_HOME/claude-desktop-linux-3d3d/ClaudeDesktop.AppImage"
+if [ -n "${CLAUDE_DESKTOP_APPIMAGE:-}" ]; then
+  APP="$CLAUDE_DESKTOP_APPIMAGE"
+elif [ -x "$USER_APP" ]; then
+  APP="$USER_APP"
+else
+  APP="$SYSTEM_APP"
+fi
 DESKTOP_ENTRY="/usr/share/applications/claude-desktop-linux.desktop"
 USER_ENTRY="$HOME/.local/share/applications/claude-desktop-linux.desktop"
+USER_ENTRY_3D3D="$HOME/.local/share/applications/claude-desktop-3d3d.desktop"
 DESKTOP_SHORTCUT="$HOME/Desktop/Claude Desktop.desktop"
-LOG_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/claude-desktop-linux-3d3d"
+LOG_DIR="$CACHE_HOME/claude-desktop-linux-3d3d"
+STATE_DIR="$DATA_HOME/claude-desktop-linux-3d3d"
 
 printf 'Claude Desktop Linux 3D3D Doctor\n'
 printf '=================================\n\n'
 
 if [ -x "$APP" ]; then
-  ok "AppImage exists: $APP"
+  ok "Active AppImage exists: $APP"
   sha256sum "$APP" 2>/dev/null || true
 else
   fail "AppImage missing or not executable: $APP"
 fi
+
+if [ -x "$SYSTEM_APP" ]; then
+  ok "Root fallback AppImage exists: $SYSTEM_APP"
+else
+  warn "Root fallback AppImage missing: $SYSTEM_APP"
+fi
+
+for meta in VERSION CHANNEL REPO ASSET; do
+  if [ -f "$STATE_DIR/$meta" ]; then
+    ok "User $meta: $(cat "$STATE_DIR/$meta")"
+  fi
+done
 
 if command -v claude-desktop-linux >/dev/null 2>&1; then
   ok "Launcher on PATH: $(command -v claude-desktop-linux)"
@@ -27,7 +51,7 @@ else
   warn "System launcher is not on PATH"
 fi
 
-for file in "$DESKTOP_ENTRY" "$USER_ENTRY" "$DESKTOP_SHORTCUT"; do
+for file in "$DESKTOP_ENTRY" "$USER_ENTRY" "$USER_ENTRY_3D3D" "$DESKTOP_SHORTCUT"; do
   if [ -f "$file" ]; then
     if command -v desktop-file-validate >/dev/null 2>&1; then
       if desktop-file-validate "$file" >/dev/null 2>&1; then
@@ -102,6 +126,26 @@ if [ -f "$LOG_DIR/launcher.log" ]; then
   else
     ok "No GPU fatal found in 3D3D launcher log"
   fi
+  if tail -n 120 "$LOG_DIR/launcher.log" | grep -q "SUID sandbox helper binary"; then
+    warn "Recent AppImage sandbox fatal found; ensure app entries use the 3D3D wrapper with --no-sandbox"
+  else
+    ok "No recent AppImage sandbox fatal found in launcher log"
+  fi
+fi
+
+if [ -x "$HOME/.local/bin/claude-desktop-linux-stable" ]; then
+  if grep -q -- '--no-sandbox' "$HOME/.local/bin/claude-desktop-linux-stable"; then
+    ok "User launcher includes AppImage sandbox fix"
+  else
+    warn "User launcher missing AppImage sandbox fix"
+  fi
+fi
+
+if pgrep -af "/opt/claude-desktop-linux/ClaudeDesktop.AppImage" >/dev/null 2>&1 &&
+   [ "$APP" != "$SYSTEM_APP" ]; then
+  warn "Claude is currently running from the root fallback; quit Claude completely and reopen from the app menu to use the active user AppImage"
+elif pgrep -af "$APP" >/dev/null 2>&1; then
+  ok "Running Claude process matches active AppImage"
 fi
 
 if [ -f "$HOME/.config/Claude/claude_desktop_config.json" ]; then
